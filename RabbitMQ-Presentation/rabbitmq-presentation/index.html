@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RabbitMQ: Simplifying Communication</title>
+<meta name="description" content="Interactive presentation about RabbitMQ for a Distributed Systems course">
+<link rel="icon" href="assets/rabbitmq-logo.svg">
+<!-- Fonts load from Google Fonts when online; offline, the system fallback fonts are used automatically. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <button class="btn ghost icon-btn" id="tocBtn" aria-label="Slide list (T)" title="Slide list (T)">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 4h14M2 9h14M2 14h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="brand"><img src="assets/rabbitmq-logo.svg" alt="RabbitMQ logo"><span class="hide-sm">RabbitMQ</span></div>
+    <div class="crumb" id="crumb"></div>
+    <button class="btn sm" id="notesBtn" title="Speaker notes, hidden from the audience until opened (N)" aria-pressed="false">Speaker notes</button>
+    <button class="btn ghost icon-btn" id="fsBtn" aria-label="Fullscreen (F)" title="Fullscreen (F)">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 6V2h4M12 2h4v4M16 12v4h-4M6 16H2v-4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+    </button>
+    <i class="progress" id="progress"></i>
+  </header>
+
+  <main class="viewport" id="viewport">
+    <div class="stage" id="stage">
+
+<!-- ===================================================== 1. TITLE -->
+<section class="slide s-title" data-title="Title">
+  <div class="title-grid">
+    <div>
+      <img class="wordmark" src="assets/rabbitmq-wordmark.svg" alt="RabbitMQ by VMware Tanzu logo">
+      <p class="kicker">Distributed Systems · Course presentation</p>
+      <h1>RabbitMQ:<span>Simplifying Communication in Distributed Systems</span></h1>
+      <p class="course-line"><b>Course:</b> Distributed Systems</p>
+      <div class="team">
+        <div class="member"><span class="av">HM</span><div><b>Heba Madi</b><small>1231286</small></div></div>
+        <div class="member"><span class="av">SA</span><div><b>Sadeel Assi</b><small>1221471</small></div></div>
+        <div class="member"><span class="av">AS</span><div><b>Aya Suliman</b><small>1231411</small></div></div>
+      </div>
+    </div>
+    <div class="title-art">
+      <svg viewBox="0 0 520 420" role="img" aria-label="Messages travel from the Registration service through RabbitMQ to the Notification, Logging and Analytics services">
+        <path id="tp0" class="d-line" d="M150 210 H215"/>
+        <path id="tp1" class="d-line" d="M305 210 C340 210 340 95 370 95"/>
+        <path id="tp2" class="d-line" d="M305 210 H370"/>
+        <path id="tp3" class="d-line" d="M305 210 C340 210 340 325 370 325"/>
+        <circle r="7" class="d-dot"><animateMotion dur="3s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;.3;1" calcMode="linear"><mpath href="#tp0"/></animateMotion></circle>
+        <circle r="6" class="d-dot"><animateMotion dur="3s" begin=".9s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;.3;1" calcMode="linear"><mpath href="#tp1"/></animateMotion></circle>
+        <circle r="6" class="d-dot"><animateMotion dur="3s" begin=".9s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;.3;1" calcMode="linear"><mpath href="#tp2"/></animateMotion></circle>
+        <circle r="6" class="d-dot"><animateMotion dur="3s" begin=".9s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;.3;1" calcMode="linear"><mpath href="#tp3"/></animateMotion></circle>
+        <rect x="10" y="165" width="140" height="90" rx="18" class="d-forest"/>
+        <text x="80" y="205" text-anchor="middle" class="t-light">Registration</text>
+        <text x="80" y="226" text-anchor="middle" class="t-light" style="font-size:13px;font-weight:500">Service</text>
+        <rect x="215" y="160" width="90" height="100" rx="20" class="d-peach"/>
+        <image href="assets/rabbitmq-logo.svg" x="238" y="176" width="44" height="44"/>
+        <text x="260" y="244" text-anchor="middle" class="t-title" style="font-size:13px">RabbitMQ</text>
+        <rect x="370" y="65" width="140" height="60" rx="14" class="d-sage"/><text x="440" y="101" text-anchor="middle" class="t-title" style="font-size:15px">Notification</text>
+        <rect x="370" y="180" width="140" height="60" rx="14" class="d-sage"/><text x="440" y="216" text-anchor="middle" class="t-title" style="font-size:15px">Logging</text>
+        <rect x="370" y="295" width="140" height="60" rx="14" class="d-sage"/><text x="440" y="331" text-anchor="middle" class="t-title" style="font-size:15px">Analytics</text>
+      </svg>
+    </div>
+  </div>
+  <aside class="notes"><dl>
+    <dt>Say</dt><dd>“Good morning. We are Heba, Sadeel and Aya. Today we’ll explain RabbitMQ, a tool that helps services in a distributed system communicate by sending messages.”</dd>
+    <dt>Emphasise</dt><dd>The plan: first the problem, then how RabbitMQ solves it, then a real live demo, and a Kahoot quiz at the end.</dd>
+    <dt>Diagram</dt><dd>Point at the animation: one service sends messages, RabbitMQ in the middle delivers them to several services.</dd>
+    <dt>Transition</dt><dd>“Let’s start with a system you all know: course registration.”</dd>
+  </dl></aside>
+</section>
+
+<!-- ===================================================== 2. PROBLEM -->
+<section class="slide" data-title="The problem">
+  <header class="s-head">
+    <p class="kicker">01 · The problem</p>
+    <h2>How do distributed services communicate?</h2>
+    <p class="sub">A university registration system has <b>independent services</b>. When a student registers for a course, several of them need to know.</p>
+  </header>
+  <div class="cols c2 grow" style="grid-template-columns:1.05fr 1fr">
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="svg-wrap">
+        <svg id="directSvg" viewBox="0 0 560 360" role="img" aria-label="Registration Service calls the Notification, Logging and Analytics services directly">
+          <path class="d-line l-notif" d="M190 180 L370 52"/>
+          <path class="d-line" d="M190 180 L370 180"/>
+          <path class="d-line" d="M190 180 L370 308"/>
+          <text x="262" y="98" class="t-small" transform="rotate(-35 262 98)">calls &amp; waits</text>
+          <rect x="20" y="140" width="170" height="80" rx="16" class="d-forest"/>
+          <text x="105" y="176" text-anchor="middle" class="t-light">Registration</text>
+          <text x="105" y="198" text-anchor="middle" class="t-light" style="font-size:13px;font-weight:500">Service</text>
+          <g class="svc svc-notif"><rect x="370" y="22" width="170" height="60" rx="14" class="d-box"/><text x="455" y="58" text-anchor="middle" class="t-title">Notification</text></g>
+          <g class="svc"><rect x="370" y="150" width="170" height="60" rx="14" class="d-box"/><text x="455" y="186" text-anchor="middle" class="t-title">Logging</text></g>
+          <g class="svc"><rect x="370" y="278" width="170" height="60" rx="14" class="d-box"/><text x="455" y="314" text-anchor="middle" class="t-title">Analytics</text></g>
+          <g class="err"><text x="455" y="104" text-anchor="middle" class="t-bad">✗ service is down</text>
+            <rect x="20" y="232" width="170" height="36" rx="10" fill="#F8E1D7" stroke="#A8432A"/><text x="105" y="255" text-anchor="middle" class="t-bad">registration fails</text></g>
+          <g class="busy"><text x="455" y="232" text-anchor="middle" class="t-small" style="fill:#8A5600">overloaded: 100 calls at once</text>
+            <text x="455" y="104" text-anchor="middle" class="t-small" style="fill:#8A5600">overloaded</text><text x="455" y="356" text-anchor="middle" class="t-small" style="fill:#8A5600">slow: everyone waits</text></g>
+        </svg>
+      </div>
+      <div class="row">
+        <button class="btn" id="pDown" aria-pressed="false">What if Notification is down?</button>
+        <button class="btn" id="pRush" aria-pressed="false">Registration rush (×100)</button>
+        <button class="btn ghost sm" id="pReset">Reset</button>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="problems">
+        <div class="card"><h3><span class="ic"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></span>Dependency</h3><p>Registration must know the address of every other service.</p></div>
+        <div class="card"><h3><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg></span>Unavailable service</h3><p>If one service is down, the whole registration can fail.</p></div>
+        <div class="card"><h3><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>Different speeds</h3><p>The fast service waits for the slowest one.</p></div>
+        <div class="card"><h3><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 20V11M10 20V5M16 20v-8M2 20h20"/></svg></span>Growing workload</h3><p>A registration rush hits every service at the same moment.</p></div>
+      </div>
+      <div class="reveal" id="rv1">
+        <div class="q"><b>QUICK CHECK</b>Does the student need to wait for the email before seeing “Registered”?<div class="a">No. Only saving the registration must happen now; the email can be sent a moment later.</div></div>
+        <button class="btn sm" data-reveal="rv1">Reveal</button>
+      </div>
+    </div>
+  </div>
+  <aside class="notes"><dl>
+    <dt>Say</dt><dd>“Imagine four independent services: Registration, Notification, Logging and Analytics. When a student registers, Registration calls each of the others directly and waits for their answers.”</dd>
+    <dt>Emphasise</dt><dd>Direct calls create dependency: Registration is only as reliable and as fast as the weakest service it calls.</dd>
+    <dt>Diagram</dt><dd>Click “What if Notification is down?”: the registration fails even though saving the seat worked. Then click “Registration rush”: every service gets 100 calls at once. Ask the quick-check question and reveal the answer.</dd>
+    <dt>Transition</dt><dd>“So we need a middleman that takes messages and delivers them when services are ready. That middleman is RabbitMQ.”</dd>
+  </dl></aside>
+</section>
+
+<!-- ===================================================== 3. MEET RABBITMQ -->
+<section class="slide" data-title="Meet RabbitMQ" data-alt>
+  <header class="s-head">
+    <p class="kicker">02 · Meet RabbitMQ</p>
+    <h2>RabbitMQ is a message broker</h2>
+    <p class="sub">A <b>message broker</b> is a program that sits <b>between applications</b>. It receives messages, keeps them safe, and delivers them to the applications that need them. Think of a post office:</p>
+  </header>
+  <div class="analogy">
+    <div class="card an"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></div><b>Producer</b><span class="eq">= person sending a letter</span><p>The application that sends messages.</p></div>
+    <div class="card an"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></div><b>Message</b><span class="eq">= the letter</span><p>The data being sent.</p></div>
+    <div class="card an hub"><div class="ic"><img src="assets/rabbitmq-logo.svg" alt="" width="26" height="26"></div><b>RabbitMQ</b><span class="eq">= the post office</span><p>Receives, stores and delivers.</p></div>
+    <div class="card an"><div class="ic"><svg viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z"/></svg></div><b>Consumer</b><span class="eq">= the recipient</span><p>The application that receives messages.</p></div>
+  </div>
+  <div class="compare grow">
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="seg" id="cmpSeg"><button data-v="direct" aria-pressed="true">Direct communication</button><button data-v="broker" aria-pressed="false">Through RabbitMQ</button></div>
+      <p id="cmpText" style="font-size:17px;color:var(--forest-deep)"></p>
+    </div>
+    <div class="svg-wrap">
+      <svg id="cmpSvg" viewBox="0 0 600 270" role="img" aria-label="Comparison of direct communication and communication through RabbitMQ">
+        <g class="g-direct">
+          <path class="d-line" d="M170 135 L420 45"/><path class="d-line" d="M170 135 L420 135"/><path class="d-line" d="M170 135 L420 225"/>
+        </g>
+        <g class="g-broker">
+          <path class="d-line" d="M170 135 H230"/>
+          <path class="d-line" d="M370 135 L420 45"/><path class="d-line" d="M370 135 L420 135"/><path class="d-line" d="M370 135 L420 225"/>
+          <rect x="230" y="95" width="140" height="80" rx="18" class="d-peach"/>
+          <image href="assets/rabbitmq-logo.svg" x="248" y="118" width="32" height="32"/>
+          <text x="318" y="140" text-anchor="middle" class="t-title" style="font-size:15px">RabbitMQ</text>
+        </g>
+        <rect x="20" y="100" width="150" height="70" rx="16" class="d-forest"/>
+        <text x="95" y="131" text-anchor="middle" class="t-light">Registration</text>
+        <text x="95" y="151" text-anchor="middle" class="t-light" style="font-size:12.5px;font-weight:500">Service</text>
+        <rect x="420" y="18" width="160" height="54" rx="14" class="d-box"/><text x="500" y="50" text-anchor="middle" class="t-title" style="font-size:15px">Notification</text>
+        <rect x="420" y="108" width="160" height="54" rx="14" class="d-box"/><text x="500" y="140" text-anchor="middle" class="t-title" style="font-size:15px">Logging</text>
+        <rect x="420" y="198" width="160" height="54" rx="14" class="d-box"/><text x="500" y="230" text-anchor="middle" class="t-title" style="font-size:15px">Analytics</text>
+      </svg>
+    </div>
+  </div>
+  <aside class="notes"><dl>
+    <dt>Say</dt><dd>“RabbitMQ is a message broker: a program in the middle. One application gives it a message, RabbitMQ keeps it and delivers it to the applications that need it.”</dd>
+    <dt>Emphasise</dt><dd>The post office analogy: the sender drops a letter and leaves; the post office delivers it even if the recipient isn’t home yet. Sender and recipient never talk directly.</dd>
+    <dt>Diagram</dt><dd>Switch between “Direct communication” and “Through RabbitMQ”. Point out that Registration now has only one connection: to RabbitMQ.</dd>
+    <dt>Transition</dt><dd>“Let’s open the post office and look at the parts inside RabbitMQ.”</dd>
+  </dl></aside>
+</section>
+
+<!-- ===================================================== 4. ARCHITECTURE -->
+<section class="slide" data-title="RabbitMQ architecture">
+  <header class="s-head">
+    <p class="kicker">03 · Architecture</p>
+    <h2>The six building blocks</h2>
+    <p class="sub">Click a card (or a part of the diagram) to highlight it. Each part has one simple job.</p>
+  </header>
+  <div class="svg-wrap">
+    <svg id="archSvg" viewBox="0 0 1150 230" role="img" aria-label="Producer sends a message to an exchange; a binding connects the exchange to a queue; the consumer reads from the queue">
+      <defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8FC27C"/></marker></defs>
+      <path class="d-line" d="M190 115 H376" marker-end="url(#arr)"/>
+      <path class="d-line" d="M570 115 H736" marker-end="url(#arr)" style="stroke-dasharray:7 6"/>
+      <path class="d-line" d="M940 115 H976" marker-end="url(#arr)"/>
+      <g data-c="producer" style="cursor:pointer"><rect class="hlbox d-forest" x="0" y="65" width="190" height="100" rx="18"/><text x="95" y="108" text-anchor="middle" class="t-light" style="font-size:18px">Producer</text><text x="95" y="132" text-anchor="middle" class="t-light" style="font-size:13px;font-weight:500">Registration Service</text></g>
+      <g data-c="message" style="cursor:pointer"><rect class="hlbox d-peach" x="236" y="88" width="94" height="56" rx="10"/><path d="M240 94 L283 122 L326 94" fill="none" stroke="#F7A36B" stroke-width="2"/><text x="283" y="168" text-anchor="middle" class="t-small" style="font-weight:600">Message</text></g>
+      <g data-c="exchange" style="cursor:pointer"><rect class="hlbox d-sage" x="380" y="60" width="190" height="110" rx="20"/><text x="475" y="108" text-anchor="middle" class="t-title" style="font-size:18px">Exchange</text><text x="475" y="132" text-anchor="middle" class="t-small">routing center</text></g>
+      <g data-c="binding" style="cursor:pointer"><rect class="hlbox d-mauve" x="592" y="84" width="122" height="32" rx="16"/><text x="653" y="105" text-anchor="middle" class="t-title" style="font-size:14px">binding</text><text x="653" y="146" text-anchor="middle" class="t-mono">key: registration</text></g>
+      <g data-c="queue" style="cursor:pointer"><rect class="hlbox d-box" x="740" y="65" width="200" height="100" rx="18"/><text x="840" y="96" text-anchor="middle" class="t-title" style="font-size:18px">Queue</text>
+        <rect x="770" y="112" width="30" height="34" rx="6" fill="#F9E7C8" stroke="#CC8000"/><rect x="808" y="112" width="30" height="34" rx="6" fill="#F9E7C8" stroke="#CC8000"/><rect x="846" y="112" width="30" height="34" rx="6" fill="#F9E7C8" stroke="#CC8000" opacity=".6"/><rect x="884" y="112" width="30" height="34" rx="6" fill="none" stroke="#EBD8CA" stroke-dasharray="4 4"/></g>
+      <g data-c="consumer" style="cursor:pointer"><rect class="hlbox d-forest" x="980" y="65" width="170" height="100" rx="18"/><text x="1065" y="108" text-anchor="middle" class="t-light" style="font-size:18px">Consumer</text><text x="1065" y="132" text-anchor="middle" class="t-light" style="font-size:13px;font-weight:500">Notification Service</text></g>
+    </svg>
+  </div>
+  <div class="parts" id="parts">
+    <button class="part" data-c="producer"><b>Producer</b><span class="eq">Registration Service</span><p>The application that sends messages.</p></button>
+    <button class="part" data-c="message"><b>Message</b><span class="eq">registration information</span><p>The data: who registered for which course.</p></button>
+    <button class="part" data-c="exchange"><b>Exchange</b><span class="eq">routing center</span><p>Receives messages and decides which queue gets them.</p></button>
+    <button class="part" data-c="binding"><b>Binding</b><span class="eq">routing rule</span><p>A rule that connects an exchange to a queue.</p></button>
+    <button class="part" data-c="queue"><b>Queue</b><span class="eq">waiting area</span><p>Stores messages until a consumer takes them.</p></button>
+    <button class="part" data-c="consumer"><b>Consumer</b><span class="eq">Notification Service</span><p>The application that receives and processes messages.</p></button>
+  </div>
+  <aside class="notes"><dl>
+    <dt>Say</dt><dd>Go left to right: “The Producer, our Registration Service, sends a Message. The Exchange is the routing center. A Binding is a rule that connects the exchange to a queue. The Queue is a waiting area. The Consumer, our Notification Service, takes messages from the queue.”</dd>
+    <dt>Emphasise</dt><dd>The exchange does not store messages; the queue does. The binding is how the exchange knows where to send a message.</dd>
+    <dt>Diagram</dt><dd>Click each card in order; the matching part of the diagram lights up.</dd>
+    <dt>Transition</dt><dd>“Now let’s follow one real message through these parts, step by step.”</dd>
+  </dl></aside>
+</section>
+
+<!-- ===================================================== 5. FOLLOW THE MESSAGE -->
+<section class="slide" data-title="Follow the message">
+  <div class="flow-top">
+    <header class="s-head" style="margin-bottom:14px">
+      <p class="kicker">04 · Follow the message</p>
+      <h2>The journey of one registration</h2>
+    </header>
+    <div class="row" style="margin-bottom:16px">
+      <button class="btn" id="fPrev">← Back</button>
+      <button class="btn primary" id="fNext">Next step →</button>
+      <button class="btn" id="fPlay">▶ Play</button>
+      <button class="btn ghost" id="fReset">Reset</button>
+    </div>
+  </div>
+  <div class="svg-wrap">
+    <svg id="flowSvg" viewBox="0 0 1150 250" role="img" aria-label="Animated journey: student, Registration Service, exchange, binding check, queue, Notification Service">
+      <path class="d-line" d="M120 150 H190"/><path class="d-line" d="M360 150 H430"/><path class="d-line" d="M590 150 H626"/><path class="d-line" d="M674 150 H720"/><path class="d-line" d="M900 150 H970"/>
+      <g class="st" data-st="0"><rect class="hlbox d-box" x="0" y="100" width="120" height="100" rx="18"/><circle cx="60" cy="132" r="11" fill="none" stroke="#34751E" stroke-width="2"/><path d="M42 168a18 18 0 0 1 36 0" fill="none" stroke="#34751E" stroke-width="2"/><text x="60" y="190" text-anchor="middle" class="t-small" style="font-weight:600">Student</text></g>
+      <g class="st" data-st="1"><rect class="hlbox d-box" x="190" y="100" width="170" height="100" rx="18"/><text x="275" y="145" text-anchor="middle" class="t-title">Registration</text><text x="275" y="167" text-anchor="middle" class="t-small">Service · producer</text></g>
+      <g class="st" data-st="2"><rect class="hlbox d-sage" x="430" y="100" width="160" height="100" rx="18"/><text x="510" y="145" text-anchor="middle" class="t-title">Exchange</text><text x="510" y="167" text-anchor="middle" class="t-small">routing center</text></g>
+      <g class="st" data-st="3"><rect class="hlbox d-mauve" x="626" y="126" width="48" height="48" rx="10" transform="rotate(45 650 150)"/><text x="650" y="204" text-anchor="middle" class="t-small" style="font-weight:600">binding</text>
+        <g class="bind-ok"><rect x="575" y="214" width="150" height="26" rx="13" fill="#EAF4E2" stroke="#8FC27C"/><text x="650" y="232" text-anchor="middle" class="t-mono" style="fill:#34751E">✓ key: registration</text></g></g>
+      <g class="st" data-st="4"><rect class="hlbox d-box" x="720" y="100" width="180" height="100" rx="18"/><text x="810" y="134" text-anchor="middle" class="t-title">Queue</text><text x="810" y="152" text-anchor="middle" class="t-small">notifications</text>
+        <rect x="760" y="162" width="26" height="26" rx="6" fill="#F9E7C8" stroke="#CC8000" opacity=".5"/><rect class="q-slot" x="797" y="162" width="26" height="26" rx="6" fill="#F9E7C8" stroke="#CC8000"/><rect x="834" y="162" width="26" height="26" rx="6" fill="none" stroke="#EBD8CA" stroke-dasharray="4 4"/></g>
+      <g class="st" data-st="5"><rect class="hlbox d-box" x="970" y="100" width="180" height="100" rx="18"/><text x="1060" y="145" text-anchor="middle" class="t-title">Notification</text><text x="1060" y="167" text-anchor="middle" class="t-small">Service · consumer</text>
+        <g class="out"><rect x="968" y="212" width="184" height="30" rx="15" fill="#EAF4E2" stroke="#8FC27C"/><text x="1060" y="232" text-anchor="middle" class="t-small" style="fill:#34751E;font-weight:700">✓ email sent to Heba</text></g></g>
+      <g id="token" style="transform:translate(60px,58px)"><rect x="-22" y="-15" width="44" height="30" rx="6" fill="#CC8000"/><path d="M-20 -12 L0 3 L20 -12" fill="none" stroke="#FFF6EF" stroke-width="2"/></g>
+    </svg>
+  </div>
+  <div class="flow-bottom">
+    <div>
+      <p class="step-no" id="fNo">STEP 1 OF 6</p>
+      <p class="step-title" id="fTitle"></p>
+      <p class="step-text" id="fText"></p>
+      <div class="stepdots" id="fDots"></div>
+    </div>
+    <div>
+      <div class="msgcard ghost" id="fMsg"><div class="hd">THE MESSAGE</div><span class="k">Student:</span> Heba<br><span class="k">Course:</span>&nbsp; Distributed Systems<br><span class="k">Action:</span>&nbsp; Registration Completed</div>
+      <p class="note" style="margin-top:10px">In RabbitMQ’s model (AMQP 0-9-1), producers publish to an <b>exchange</b>, never directly to a queue.</p>
+    </div>
+  </div>
+  <aside class="notes"><dl>
+    <dt>Say</dt><dd>Press “Next step” six times and narrate each step: the student registers; the Registration Service creates the message; it publishes it to the exchange; the exchange checks its bindings; the message is placed in the queue; the Notification Service receives it and sends the email.</dd>
+    <dt>Emphasise</dt><dd>The producer publishes to an exchange, not directly to a queue. The routing key “registration” matches the binding, so the message goes to the notifications queue.</dd>
+    <dt>Diagram</dt><dd>Follow the amber envelope with your hand. Show the message card on the right: Student Heba, course Distributed Systems, action Registration Completed.</dd>
+    <dt>Transition</dt><dd>“In step 4 the exchange decided where to send the message. How it decides depends on the exchange type.”</dd>
+  </dl></aside>
+</section>
+
+<!-- ===================================================== 6. EXCHANGE TYPES -->
+<section class="slide" data-title="Types of exchanges" data-alt>
+  <header class="s-head" style="margin-bottom:16px">
+    <p class="kicker">05 · Types of exchanges</p>
+    <h2>Four ways an exchange can route</h2>
+  </header>
+  <div class="xsel" id="xsel">
+    <button data-x="direct" aria-pressed="true"><b>Direct</b><span>Exact match</span></button>
+    <button data-x="fanout" aria-pressed="false"><b>Fanout</b><span>Everyone gets a copy</span></button>
+    <button data-x="topic" aria-pressed="false"><b>Topic</b><span>Pattern matching</span></button>
+    <button data-x="headers" aria-pressed="false"><b>Headers</b><span>Match on headers</span></button>
+  </div>
+  <div class="xdetail">
+    <div class="card xinfo" id="xInfo"></div>
+    <div class="card xplay">
+      <div class="row" style="justify-content:space-between;margin-bottom:8px"><b style="font:700 15px var(--f-head)">Try it: pick a message</b><div class="seg" id="xMatch" hidden><button data-v="all" aria-pressed="true">x-match: ALL</button><button data-v="any" aria-pressed="false">x-match: ANY</button></div></div>
+      <div class="msgbtns" id="xMsgs"></div>
+      <div class="svg-wrap" style="padding:6px" id="xSvg"></div>
+      <p class="xresult" id="xResult"></p>
+    </div>
+  </div>
+  <aside class="notes"><dl>
+    <dt>Say</dt><dd>Click the four cards in order. Direct: exact match, so the key “notification” goes only to the notification queue. Fanout: everyone gets a copy. Topic: pattern matching, where * means exactly one word and # means zero or more words. Headers: match on header values with ALL or ANY.</dd>
+    <dt>Emphasise</dt><dd>Same registration example every time; only the routing rule changes.</dd>
+    <dt>Diagram</dt><dd>On each tab click the message buttons; the green lines show which queues receive a copy. On Topic, try all three keys against student.*. On Headers, switch between ALL and ANY.</dd>
+    <dt>Transition</dt><dd>“Now that we know how RabbitMQ routes messages, let’s connect it to our course concepts, starting with asynchronous communication.”</dd>
+  </dl></aside>
+</section>
+
+<!-- ===================================================== 7. ASYNC -->
+<section class="slide" data-title="Asynchronous communication">
+  <header class="s-head">
+    <p class="kicker">06 · Asynchronous communication</p>
+    <h2>Feel the difference: one student, two courses</h2>
+    <p class="sub">A student registers for <b>two courses</b> on the same portal, built two ways. Start both laptops together and watch.</p>
+  </header>
+  <div class="lap-ctrl">
+    <button class="btn primary" id="bothPlay">▶ Register on both laptops</button>
+    <button class="btn ghost sm" id="bothReset">Reset</button>
+    <span class="lap-speed">Email service takes
+      <span class="seg" id="emailSpeed"><button data-v="2500" aria-pressed="true">2.5 s</button><button data-v="5000" aria-pressed="false">5 s</button><button data-v="10000" aria-pressed="false">10 s</button></span>
+    </span>
+    <span class="lap-compare" id="lapCompare"></span>
+  </div>
+  <div class="laps">
+    <div class="lap-col">
+      <div class="lap-head">
+        <h3>Synchronous <span class="pill mauve">request and wait</span></h3>
+        <button class="btn sm" id="syncPlay">▶ Play this one</button>
+      </div>
+      <div class="laptop">
+        <div class="screen" id="lapSync">
+          <div class="ptop"><i></i><i></i><i></i><span>University Portal · Course registration</span><span class="count"></span></div>
+          <div class="pbody">
+            <p class="banner"></p>
+            <div class="course"><div><b>CS340 · Distributed Systems</b><small>Section 2 · Sun &amp; Tue 10:00</small></div><span class="reg">Register</span></div>
+            <div class="course"><div><b>CS330 · Operating Systems</b><small>Section 1 · Mon &amp; Wed 12:00</small></div><span class="reg">Register</span></div>
+          </div>
+          <div class="wait-ov"><div class="spin"></div><p class="ov-t">Registering… please wait</p><p class="clock">0.0 s</p><p class="info"></p></div>
+          <p class="bg-note"></p>
+          <div class="toast"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><div><b>New email</b><small></small></div></div>
+          <svg class="cursor" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 8-6 1.5L10 19z"/></svg>
+        </div>
+        <div class="base"></div>
+      </div>
+      <div class="lap-foot"><div class="wait"><span class="num" id="syncWait">0.0 s</span><span>spent staring<br>at a spinner</span></div><p class="say" id="syncSay"></p></div>
+    </div>
+    <div class="lap-col">
+      <div class="lap-head">
+        <h3>Asynchronous <span class="pill">publish and continue</span></h3>
+        <button class="btn sm" id="asyncPlay">▶ Play this one</button>
+      </div>
+      <div class="laptop">
+        <div class="screen" id="lapAsync">
+          <div class="ptop"><i></i><i></i><i></i><span>University Portal · Course registration</span><span class="count"></span></div>
+          <div class="pbody">
+            <p class="banner"></p>
+            <div class="course"><div><b>CS340 · Distributed Systems</b><small>Section 2 · Sun &amp; Tue 10:00</small></div><span class="reg">Register</span></div>
+            <div class="course"><div><b>CS330 · Operating Systems</b><small>Section 1 · Mon &amp; Wed 12:00</small></div><span class="reg">Register</span></div>
+          </div>
+          <div class="wait-ov"><div class="spin"></div><p class="ov-t">Registering… please wait</p><p class="clock">0.0 s</p><p class="info"></p></div>
+          <p class="bg-note"></p>
+          <div class="toast"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><div><b>New email</b><small></small></div></div>
+          <svg class="cursor" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 8-6 1.5L10 19z"/></svg>
+        </div>
+        <div class="base"></div>
+      </div>
+      <div class="lap-foot"><div class="wait"><span class="num" id="asyncWait">0.0 s</span><span>spent staring<br>at a spinner</span></div><p class="say" id="asyncSay"></p></div>
+    </div>
+  </div>
+  <aside class="notes"><dl>
+    <dt>Say</dt><dd>“Synchronous is like a phone call: you wait until the other side answers. Asynchronous is like leaving a message: you continue your day. Here the same student registers for two courses on two versions of the portal.” Press “Register on both laptops”.</dd>
+    <dt>Emphasise</dt><dd>Left: every click freezes the page for 3.2 s (save seat 0.4 + wait for the email 2.5 + answer 0.2 + load 0.1), twice; read the student’s comments aloud. Right: each course takes 0.6 s (0.4 + 0.1 + 0.1); the student is done with both while the left one is still on the first; the emails still arrive, because the Notification Service works in the background. Then switch “Email service takes” to 10 s and run again: the left side gets much slower, the right side doesn’t change at all.</dd>
+    <dt>Diagram</dt><dd>Point at the student’s comments under each laptop, the “spent staring at a spinner” numbers, and the “× faster” result at the top.</dd>
+    <dt>Transition</dt><dd>“Because Registration no longer waits for Notification, the two services also don’t need to know much about each other. That is loose coupling.”</dd>
+  </dl></aside>
+</section>
+
+<!-- ===================================================== 8. LOOSE COUPLING -->
+<section class="slide" data-title="Loose coupling">
+  <header class="s-head">
+    <p class="kicker">07 · Loose coupling</p>
+    <h2>Services that don’t depend on each other</h2>
+    <p class="sub"><b>Loose coupling</b> means a service can change or be added without changing the others. Registration only knows RabbitMQ, not how Notification works inside.</p>
+  </header>
+  <div class="row" style="margin-bottom:14px"><button class="btn primary" id="cAdd">+ Add a Statistics Service</button><button class="btn ghost" id="cReset">Reset</button></div>
+  <div class="cols c2 grow" id="couple">
+    <div class="card">
+      <h3>Direct communication</h3>
+      <div class="svg-wrap" style="margin-top:8px">
+        <svg viewBox="0 0 520 280" role="img" aria-label="Direct: Registration calls every service; adding Statistics requires changing Registration">
+          <path class="d-line" d="M166 140 L340 42"/><path class="d-line" d="M166 140 L340 106"/><path class="d-line" d="M166 140 L340 170"/>
+          <path class="d-line newsvc" d="M166 140 L340 234" style="stroke:#F7A36B"/>
+          <rect x="16" y="105" width="150" height="70" rx="16" class="d-forest"/><text x="91" y="136" text-anchor="middle" class="t-light">Registration</text><text x="91" y="156" text-anchor="middle" class="t-light" style="font-size:12.5px;font-weight:500">Service</text>
+          <rect x="340" y="20" width="165" height="44" rx="12" class="d-box"/><text x="422" y="47" text-anchor="middle" class="t-title" style="font-size:14.5px">Notification</text>
+          <rect x="340" y="84" width="165" height="44" rx="12" class="d-box"/><text x="422" y="111" text-anchor="middle" class="t-title" style="font-size:14.5px">Logging</text>
+          <rect x="340" y="148" width="165" height="44" rx="12" class="d-box"/><text x="422" y="175" text-anchor="middle" class="t-title" style="font-size:14.5px">Analytics</text>
+          <g class="newsvc"><rect x="340" y="212" width="165" height="44" rx="12" class="d-peach"/><text x="422" y="239" text-anchor="middle" class="t-title" style="font-size:14.5px">Statistics</text></g>
+          <g class="badge-change"><rect x="16" y="190" width="150" height="50" rx="12" fill="#F8E1D7" stroke="#A8432A"/><text x="91" y="211" text-anchor="middle" class="t-bad">✗ code change</text><text x="91" y="229" text-anchor="middle" class="t-small" style="fill:#A8432A">new call + redeploy</text></g>
+        </svg>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Through RabbitMQ</h3>
+      <div class="svg-wrap" style="margin-top:8px">
+        <svg viewBox="0 0 520 280" role="img" aria-label="Through RabbitMQ: adding Statistics only needs a new queue; Registration does not change">
+          <path class="d-line" d="M146 140 H186"/>
+          <path class="d-line" d="M296 140 L340 42"/><path class="d-line" d="M296 140 L340 106"/><path class="d-line" d="M296 140 L340 170"/>
+          <path class="d-line newsvc" d="M296 140 L340 234" style="stroke:#F7A36B"/>
+          <rect x="16" y="105" width="130" height="70" rx="16" class="d-forest"/><text x="81" y="136" text-anchor="middle" class="t-light">Registration</text><text x="81" y="156" text-anchor="middle" class="t-light" style="font-size:12.5px;font-weight:500">Service</text>
+          <rect x="186" y="100" width="110" height="80" rx="16" class="d-peach"/><image href="assets/rabbitmq-logo.svg" x="225" y="110" width="32" height="32"/><text x="241" y="164" text-anchor="middle" class="t-title" style="font-size:13.5px">RabbitMQ</text>
+          <rect x="340" y="20" width="165" height="44" rx="12" class="d-box"/><text x="422" y="47" text-anchor="middle" class="t-title" style="font-size:14.5px">Notification</text>
+          <rect x="340" y="84" width="165" height="44" rx="12" class="d-box"/><text x="422" y="111" text-anchor="middle" class="t-title" style="font-size:14.5px">Logging</text>
+          <rect x="340" y="148" width="165" height="44" rx="12" class="d-box"/><text x="422" y="175" text-anchor="middle" class="t-title" style="font-size:14.5px">Analytics</text>
+          <g class="newsvc"><rect x="340" y="212" width="165" height="44" rx="12" class="d-peach"/><text x="422" y="239" text-anchor="middle" class="t-title" style="font-size:14.5px">Statistics</text></g>
+          <g class="badge-change"><rect x="16" y="190" width="130" height="50" rx="12" fill="#EAF4E2" stroke="#8FC27C"/><text x="81" y="211" text-anchor="middle" class="t-title" style="font-size:13.5px">✓ no change</text><text x="81" y="229" text-anchor="middle" class="t-small">just a new queue</text></g>
+        </svg>
+      </div>
+    </div>
+  </div>
+  <p class="callout" id="cText" style="margin-top:12px">Press “Add a Statistics Service” and compare what has to change.</p>
+  <aside class="notes"><dl>
+    <dt>Say</dt><dd>“Loose coupling means services depend on each other as little as possible.” Press “Add a Statistics Service”.</dd>
+    <dt>Emphasise</dt><dd>Left: the Registration code must change to call the new service, and it must be redeployed. Right: Statistics just connects its own queue to RabbitMQ; Registration doesn’t even know it exists.</dd>
+    <dt>Diagram</dt><dd>Point at the red “code change” badge versus the green “no change” badge.</dd>
+    <dt>Transition</dt><dd>“RabbitMQ can also hold messages when a service is busy or offline, and share work between several copies of a service.”</dd>
+  </dl></aside>
+</section>
+
+<!-- ===================================================== 9. BUFFERING + SCALABILITY -->
+<section class="slide" data-title="Buffering & scalability" data-alt>
+  <header class="s-head">
+    <p class="kicker">08 · Message buffering &amp; scalability</p>
+    <h2>Queues wait, consumers share</h2>
+  </header>
+  <div class="cols c2 grow">
+    <div class="card">
+      <h3>Message buffering</h3>
+      <p style="margin-bottom:12px">Turn the consumer off, send 5 messages, then turn it on again.</p>
+      <div class="mini">
+        <div class="mbox"><b>Producer</b><small>Registration</small></div><span class="marrow">→</span>
+        <div class="mbox queue"><b>Queue</b><small>waiting: <b id="bufN">0</b></small><div class="chips" id="bufQ"></div></div><span class="marrow">→</span>
+        <div class="mbox" id="bufCons"><b>Consumer</b><small id="bufState">online</small><div class="mbar"><i id="bufBar"></i></div><small>done: <b id="bufDone">0</b></small></div>
+      </div>
+      <div class="row" style="margin-top:14px"><button class="btn primary" id="bufSend">Send 5 messages</button><button class="btn" id="bufToggle">Turn consumer off</button><button class="btn ghost" id="bufReset">Reset</button></div>
+      <p class="note" style="margin-top:12px">To survive a broker restart, the queue must be <b>durable</b> and messages <b>persistent</b>. Our live demo uses both.</p>
+    </div>
+    <div class="card">
+      <h3>Scalability: competing consumers</h3>
+      <p style="margin-bottom:12px">Several consumers read from <b>one</b> queue. Each message goes to only one of them.</p>
+      <div class="mini" style="align-items:flex-start">
+        <div class="mbox queue"><b>Queue</b><small>waiting: <b id="scN">0</b></small><div class="chips" id="scQ"></div></div><span class="marrow" style="margin-top:20px">→</span>
+        <div class="consumers" id="scCons"></div>
+      </div>
+      <div class="row" style="margin-top:14px"><button class="btn primary" id="scSend">Send 9 messages</button><button class="btn" id="scAdd">+ Consumer</button><button class="btn" id="scRemove">− Consumer</button><button class="btn ghost" id="scReset">Reset</button></div>
+      <p class="note" style="margin-top:12px">More consumers means more messages processed at the same time. How messages are shared depends on processing speed and settings such as <b>prefetch</b>.</p>
+    </div>
+  </div>
+  <aside class="notes"><dl>
+    <dt>Say</dt><dd>Left: “Turn the consumer off, send 5 messages: they wait in the queue. Turn it on: it processes them.” Right: “Send 9 messages with one consumer, then reset, add two more consumers and send again.”</dd>
+    <dt>Emphasise</dt><dd>Buffering: the queue keeps messages while the consumer is unavailable (with a durable queue and persistent messages they even survive a broker restart). Scalability: competing consumers on one queue share the work, so processing capacity grows.</dd>
+    <dt>Diagram</dt><dd>Point at the waiting counter going up and then back to zero, and at the per-consumer counters on the right.</dd>
+    <dt>Transition</dt><dd>“But what if a consumer crashes in the middle of processing a message? That’s where acknowledgments come in.”</dd>
+  </dl></aside>
+</section>
+
+<!-- ===================================================== 10. ACK -->
+<section class="slide" data-title="Reliability & acknowledgments">
+  <header class="s-head">
+    <p class="kicker">09 · Reliability</p>
+    <h2>ACK: “I’m done with this message”</h2>
+    <p class="sub">An <b>acknowledgment (ACK)</b> is the consumer telling RabbitMQ it has handled a message successfully. Only then is the message removed.</p>
+  </header>
+  <div class="cols grow" style="grid-template-columns:1.25fr 1fr">
+    <div class="card" style="display:flex;flex-direction:column;gap:14px">
+      <div class="row"><button class="btn primary" id="k1">Scenario 1: success</button><button class="btn" id="k2">Scenario 2: consumer crashes</button><button class="btn ghost" id="kReset">Reset</button></div>
+      <div class="mini" style="align-items:center">
+        <div class="mbox queue" style="flex:0 0 190px"><b>Queue</b><small>notifications</small><div class="chips" id="kQ"></div></div><span class="marrow">→</span>
+        <div class="consumers" style="flex:1">
+          <div class="cons" id="kA"><b>Consumer A</b><span class="pill" id="kAs">idle</span><div class="mbar"><i id="kAb"></i></div></div>
+          <div class="cons" id="kB"><b>Consumer B</b><span class="pill" id="kBs">idle</span><div class="mbar"><i id="kBb"></i></div></div>
+        </div>
+      </div>
+      <p class="statusline" id="kLog">Choose a scenario.</p>
+    </div>
+    <div class="keypoints">
+      <div class="kp"><span class="n">1</span><p><b>ACK</b> means the consumer confirms it handled the message successfully.</p></div>
+      <div class="kp"><span class="n">2</span><p>If a consumer fails <b>before</b> the ACK, the message is not lost: RabbitMQ makes it available again for <b>redelivery</b>.</p></div>
+      <div class="kp warn"><span class="n">!</span><p>Redelivery can cause <b>duplicate processing</b>, for example an email sent twice.</p></div>
+      <div class="kp"><span class="n">3</span><p>Design applications to handle duplicates safely. RabbitMQ does <b>not</b> guarantee exactly-once processing.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><dl>
+    <dt>Say</dt><dd>Run Scenario 1: “Consumer A processes the message and sends an ACK; RabbitMQ removes it.” Run Scenario 2: “Consumer A crashes before the ACK. RabbitMQ never got the confirmation, so the message goes back to the queue and Consumer B processes it.”</dd>
+    <dt>Emphasise</dt><dd>Unacknowledged messages can be redelivered, so nothing is lost; but the work might happen twice. Applications must handle duplicates. RabbitMQ does not promise exactly-once processing.</dd>
+    <dt>Diagram</dt><dd>Point at the message returning to the queue with the “R” (redelivered) colour in Scenario 2.</dd>
+    <dt>Transition</dt><dd>“Let’s see where all this is used in the real world, and summarise.”</dd>
+  </dl></aside>
+</section>
+
+<!-- ===================================================== 11. APPLICATIONS + SUMMARY -->
+<section class="slide" data-title="Real-world uses & summary">
+  <header class="s-head">
+    <p class="kicker">10 · Real world &amp; summary</p>
+    <h2>Where RabbitMQ helps</h2>
+  </header>
+  <div class="apps">
+    <div class="card app-card"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.5 12h12L22 7H6"/></svg></div><h3>E-commerce</h3><p>Order processing, stock and shipping.</p></div>
+    <div class="card app-card"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></div><h3>Email &amp; notifications</h3><p>Send messages without slowing the app.</p></div>
+    <div class="card app-card"><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 10h18L12 4z"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18"/></svg></div><h3>Banking alerts</h3><p>Transaction and security notifications.</p></div>
+    <div class="card app-card"><div class="ic"><svg viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></svg></div><h3>University registration</h3><p>Our example from today.</p></div>
+    <div class="card app-card"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></div><h3>Background jobs</h3><p>Reports, images, long tasks.</p></div>
+  </div>
+  <p class="summary">RabbitMQ helps distributed applications communicate through messages, making asynchronous communication and independent processing easier.</p>
+  <div class="takeaways">
+    <div class="take"><b>Producer → Exchange → Queue → Consumer</b>Exchanges route using bindings.</div>
+    <div class="take"><b>Asynchronous</b>Senders don’t wait for receivers.</div>
+    <div class="take"><b>Loosely coupled</b>Add services without changing others.</div>
+    <div class="take"><b>Reliable with ACKs</b>Unacknowledged messages are redelivered.</div>
+  </div>
+  <div class="reveal" id="rv2" style="margin-top:14px">
+    <div class="q"><b>QUICK CHECK</b>Which part of RabbitMQ stores the messages: the exchange or the queue?<div class="a">The queue. The exchange only decides where messages go; the queue keeps them until a consumer takes them.</div></div>
+    <button class="btn sm" data-reveal="rv2">Reveal</button>
+  </div>
+  <aside class="notes"><dl>
+    <dt>Say</dt><dd>Name the five examples quickly. Then read the summary sentence in the green box and the four takeaways. Ask the quick-check question and let the audience answer before you reveal it.</dd>
+    <dt>Emphasise</dt><dd>The main idea: services leave messages for each other instead of calling and waiting.</dd>
+    <dt>Diagram</dt><dd>No diagram; keep it short (under a minute).</dd>
+    <dt>Transition</dt><dd>“That’s enough theory. Let’s show you RabbitMQ working for real.”</dd>
+  </dl></aside>
+</section>
+
+<!-- ===================================================== 12. TO THE DEMO -->
+<section class="slide s-demo" data-title="Live demonstration" data-alt>
+  <p class="kicker">11 · Live demonstration</p>
+  <h2>Enough Theory.<br><em>Let’s See RabbitMQ in Action!</em></h2>
+  <div class="demo-flow">
+    <div class="dnode"><b>Registration Service</b><small>the producer</small><code>producer.py</code></div>
+    <div class="darrow"><i></i></div>
+    <div class="dnode hub"><img src="assets/rabbitmq-logo.svg" alt=""><b>RabbitMQ</b><small>running in Docker</small></div>
+    <div class="darrow"><i style="animation-delay:1.2s"></i></div>
+    <div class="dnode"><b>Notification Service</b><small>the consumer</small><code>consumer.py</code></div>
+  </div>
+  <div class="stages">
+    <div class="stage-chip"><b>STAGE 1</b>Start RabbitMQ</div>
+    <div class="stage-chip"><b>STAGE 2</b>Management UI</div>
+    <div class="stage-chip"><b>STAGE 3</b>Send a message</div>
+    <div class="stage-chip"><b>STAGE 4</b>Consumer receives</div>
+    <div class="stage-chip"><b>STAGE 5</b>Stop consumer</div>
+    <div class="stage-chip"><b>STAGE 6</b>3 messages wait</div>
+    <div class="stage-chip"><b>STAGE 7</b>Restart: all processed</div>
+  </div>
+  <p style="margin-top:22px;color:var(--plum);font-size:16px">This is a real RabbitMQ server and real Python programs, not a simulation. Afterwards: <b style="color:var(--forest)">Kahoot quiz!</b></p>
+  <aside class="notes"><dl>
+    <dt>Say</dt><dd>“Everything so far was explained with diagrams. Now we run the real thing: a Python Registration Service sends messages through a real RabbitMQ server to a Python Notification Service.”</dd>
+    <dt>Emphasise</dt><dd>The diagrams before were illustrations; this demo is real software. Name the 7 stages so the audience knows what to watch for, especially stages 5 to 7 (buffering).</dd>
+    <dt>Diagram</dt><dd>Point at producer.py → RabbitMQ → consumer.py.</dd>
+    <dt>Transition</dt><dd>Switch to the terminal and the browser with the RabbitMQ Management UI (see README, “Live demo”).</dd>
+  </dl></aside>
+</section>
+
+<!-- ===================================================== 13. REFERENCES (appendix) -->
+<section class="slide" data-title="References">
+  <header class="s-head">
+    <p class="kicker">Appendix</p>
+    <h2>References</h2>
+  </header>
+  <div class="cols c2">
+    <div class="card refs">
+      <a href="https://www.rabbitmq.com/docs" target="_blank" rel="noopener">RabbitMQ documentation<span>rabbitmq.com/docs</span></a>
+      <a href="https://www.rabbitmq.com/tutorials/amqp-concepts" target="_blank" rel="noopener">AMQP 0-9-1 model explained<span>exchanges, queues, bindings, routing keys</span></a>
+      <a href="https://www.rabbitmq.com/docs/exchanges" target="_blank" rel="noopener">Exchanges<span>direct, fanout, topic and headers</span></a>
+      <a href="https://www.rabbitmq.com/docs/confirms" target="_blank" rel="noopener">Consumer acknowledgements and publisher confirms<span>ACK and redelivery</span></a>
+    </div>
+    <div class="card refs">
+      <a href="https://www.rabbitmq.com/tutorials/tutorial-two-python" target="_blank" rel="noopener">Tutorial: work queues (Python)<span>durable queues, persistent messages, fair dispatch</span></a>
+      <a href="https://www.rabbitmq.com/docs/queues" target="_blank" rel="noopener">Queues<span>durability and message ordering</span></a>
+      <a href="https://pika.readthedocs.io/" target="_blank" rel="noopener">Pika documentation<span>Python client used in the live demo</span></a>
+      <a href="https://hub.docker.com/_/rabbitmq" target="_blank" rel="noopener">Official RabbitMQ Docker image<span>used with Docker Compose in the demo</span></a>
+    </div>
+  </div>
+  <p style="margin-top:16px;font-size:13px;color:var(--plum)">The RabbitMQ name and logo are trademarks of their owner and are used only to identify the software discussed. Logo files from rabbitmq.com.</p>
+  <aside class="notes"><dl>
+    <dt>Say</dt><dd>Only shown if asked: all explanations follow the official RabbitMQ documentation.</dd>
+    <dt>Emphasise</dt><dd>—</dd><dt>Diagram</dt><dd>—</dd><dt>Transition</dt><dd>—</dd>
+  </dl></aside>
+</section>
+
+    </div>
+  </main>
+
+  <footer class="controlbar">
+    <button class="btn" id="prevBtn" aria-label="Previous slide">← <span class="hide-sm">Previous</span></button>
+    <span class="counter" id="counter">1 / 13</span>
+    <div class="dots" id="dots" aria-label="Slides"></div>
+    <button class="btn primary" id="nextBtn" aria-label="Next slide"><span class="hide-sm">Next</span> →</button>
+  </footer>
+</div>
+
+<div class="scrim" id="scrim" hidden></div>
+<nav class="drawer" id="drawer" hidden aria-label="Slide list">
+  <header><b>Slides</b><button class="btn sm ghost" id="tocClose">Close</button></header>
+  <div class="toc" id="toc"></div>
+  <div class="keys"><span class="kbd">→</span> <span class="kbd">←</span> next / previous · <span class="kbd">T</span> slide list<br><span class="kbd">N</span> speaker notes · <span class="kbd">F</span> fullscreen · <span class="kbd">Home</span> first slide</div>
+</nav>
+<section class="notesbar" id="notesbar" hidden aria-label="Speaker notes">
+  <div class="nh"><b id="notesHead">SPEAKER NOTES</b><button class="btn sm ghost" id="notesClose">Hide (N)</button></div>
+  <div id="notesBody"></div>
+</section>
+
+<script src="js/presentation.js"></script>
+</body>
+</html>

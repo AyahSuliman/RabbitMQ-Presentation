@@ -1,0 +1,20 @@
+# RabbitMQ for the live demo (broker + Management UI).
+#   Start:  docker compose up -d
+#   Stop:   docker compose down
+#   Delete all queues and messages too:  docker compose down -v
+services:
+  rabbitmq:
+    image: rabbitmq:4-management
+    container_name: university-rabbitmq
+    hostname: university-rabbitmq     # fixed name so stored data is reused after a restart
+    ports:
+      - "5672:5672"                   # Python programs connect here (AMQP)
+      - "15672:15672"                 # Management UI: http://localhost:15672
+    environment:
+      RABBITMQ_DEFAULT_USER: student  # login for the UI and the Python scripts
+      RABBITMQ_DEFAULT_PASS: student
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+
+volumes:
+  rabbitmq-data:
